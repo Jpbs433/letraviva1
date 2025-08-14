@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LETRAVIVA</title>
+
+<!-- Tipografías sobrias y modernas -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Literata:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    /* Paleta minimal */
+    --bg: #0f1115;
+    --panel: #141821;
+    --soft:#1b2030;
+    --card:#0f1115;
+    --muted:#8b93a7;
+    --text:#e6e9f2;
+    --brand:#7c5cff;      /* acento */
+    --brand-2:#23c483;    /* acento secundario */
+    --ring: rgba(124,92,255,.35);
+    --shadow: 0 10px 30px rgba(0,0,0,.45);
+    --radius: 16px;
+    --blur: 10px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;
+    background: radial-gradient(1200px 800px at 20% -10%, #17203a 0%, #0f1115 50%, #0f1115 100%);
+    color:var(--text);
+    font-family:'Inter',system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    display:flex;
+    flex-direction:column;
+    height:100%;
+  }
+  a{color:var(--text); text-decoration:none}
+  img{display:block; max-width:100%}
+
+  /* App layout */
+  #app{display:flex; flex:1; min-height:0}
+  aside{
+    width:280px; min-width:240px; background:linear-gradient(180deg,#151a26, #10141c);
+    border-right:1px solid rgba(255,255,255,.06);
+    padding:22px; display:flex; flex-direction:column; gap:18px;
+  }
+  .brand{
+    display:flex; gap:12px; align-items:center; font-weight:700; letter-spacing:.3px;
+  }
+  .brand img{width:36px; height:36px; border-radius:10px; box-shadow:var(--shadow)}
+  .brand span{font-family:'Literata',serif}
+
+  nav{display:flex; flex-direction:column; gap:6px; margin-top:6px}
+  .nav-btn{
+    background:transparent; border:none; color:var(--text); text-align:left;
+    padding:12px 14px; border-radius:12px; cursor:pointer; font-weight:600;
+    display:flex; align-items:center; gap:10px; transition:.25s ease;
+    outline: none;
+  }
+  .nav-btn svg{opacity:.8}
+  .nav-btn:hover{background:rgba(255,255,255,.04); transform:translateX(2px)}
+  .nav-btn.active{background:rgba(124,92,255,.14); box-shadow:inset 0 0 0 1px rgba(124,92,255,.35)}
+
+  main{flex:1; display:flex; flex-direction:column; min-width:0}
+  header#headerApp{
+    position:sticky; top:0; z-index:50; display:flex; align-items:center; gap:12px;
+    padding:14px; background:rgba(16,20,28,.7); backdrop-filter:saturate(140%) blur(var(--blur));
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  #buscadorGlobal{
+    flex:1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08);
+    color:var(--text); padding:12px 16px; border-radius:999px; outline:none;
+    transition:.25s; font-size:15px;
+  }
+  #buscadorGlobal:focus{ box-shadow:0 0 0 6px var(--ring); border-color:rgba(124,92,255,.6) }
+
+  /* Lobby (hero + carrusel) */
+  .hero{
+    padding:28px 24px 8px 24px;
+    display:grid; grid-template-columns: 1.2fr .8fr; gap:18px;
+  }
+  .hero-card{
+    border-radius:var(--radius); padding:22px; background:linear-gradient(160deg,#141a24 0%, #0f1115 60%);
+    box-shadow:var(--shadow); position:relative; overflow:hidden;
+  }
+  .hero h1{margin:0 0 6px 0; font-size:28px; letter-spacing:.2px}
+  .hero p{margin:0; color:var(--muted)}
+  .spark{position:absolute; inset:auto -30% -40% auto; width:480px; height:480px; background:radial-gradient(closest-side, rgba(124,92,255,.22), transparent 70%); filter:blur(32px)}
+  .kpis{display:flex; gap:10px; margin-top:16px}
+  .kpi{flex:1; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:12px}
+  .kpi b{font-size:18px}
+  .carousel{position:relative; height:260px; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow)}
+  .carousel-slide{display:flex; height:100%; transition: transform .6s cubic-bezier(.22,.8,.28,1)}
+  .carousel-item{min-width:100%; position:relative}
+  .carousel-item img{width:100%; height:100%; object-fit:cover; filter:contrast(1.05) saturate(1.05)}
+  .cap{
+    position:absolute; left:14px; bottom:14px; padding:10px 12px; border-radius:12px;
+    background:rgba(0,0,0,.45); backdrop-filter: blur(8px); font-weight:600
+  }
+  .c-ctrl{position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between; padding:0 8px}
+  .c-ctrl button{
+    border:none; width:38px; height:38px; border-radius:50%;
+    background:rgba(0,0,0,.35); color:#fff; cursor:pointer; transition:.2s;
+  }
+  .c-ctrl button:hover{background:rgba(0,0,0,.6); transform:scale(1.06)}
+
+  /* Catálogo */
+  .toolbar{
+    display:flex; gap:10px; align-items:center; padding:0 24px; margin-top:6px; flex-wrap:wrap;
+  }
+  .chip, select, .ghost{
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); color:var(--text);
+    padding:10px 12px; border-radius:12px; outline:none; transition:.2s;
+  }
+  .ghost{cursor:pointer}
+  .ghost:hover{background:rgba(255,255,255,.09)}
+  .libros-grid{display:grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap:16px; padding:18px 24px 28px}
+  .libro{
+    background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+    border:1px solid rgba(255,255,255,.06); border-radius:14px; overflow:hidden; cursor:pointer;
+    box-shadow:var(--shadow); transform:translateY(0); transition:transform .25s, box-shadow .25s, border-color .25s;
+  }
+  .libro:hover{transform:translateY(-6px); border-color:rgba(124,92,255,.45)}
+  .libro img{width:100%; height:220px; object-fit:cover; background:#0c0f14}
+  .info{padding:10px}
+  .titulo{font-weight:700; font-family:'Literata',serif}
+  .autor{font-size:.9rem; color:var(--muted)}
+  .card-controls{display:flex; gap:8px; padding:10px; border-top:1px solid rgba(255,255,255,.06)}
+  .btn{
+    display:inline-flex; gap:8px; align-items:center; border:none; cursor:pointer; font-weight:700;
+    background:rgba(255,255,255,.06); color:var(--text); padding:8px 10px; border-radius:10px; transition:.2s;
+  }
+  .btn:hover{background:rgba(255,255,255,.1)}
+  .btn svg{opacity:.9}
+  .btn.primary{background:rgba(124,92,255,.18)}
+  .btn.primary:hover{background:rgba(124,92,255,.28)}
+
+  /* Tabs Mis Libros */
+  .tabs{display:flex; gap:8px; padding:0 24px}
+  .tabs button{border:none; padding:10px 12px; border-radius:999px; cursor:pointer; background:rgba(255,255,255,.06); color:var(--text); font-weight:700}
+  .tabs button.active{background:rgba(124,92,255,.2)}
+  #favoritosContent{padding-top:8px}
+
+  /* Modal */
+  #modal{position:fixed; inset:0; background:rgba(12,14,20,.6); display:none; align-items:center; justify-content:center; z-index:120; backdrop-filter: blur(4px)}
+  #modal.active{display:flex}
+  .modal-card{
+    width:min(780px,94vw); max-height:86vh; overflow:auto;
+    background:linear-gradient(180deg,#141a24,#0f1115); border:1px solid rgba(255,255,255,.08);
+    border-radius:16px; box-shadow:var(--shadow)
+  }
+  .modal-header{padding:14px 16px; display:flex; justify-content:space-between; align-items:center; background:rgba(124,92,255,.12); border-bottom:1px solid rgba(124,92,255,.25)}
+  .modal-body{padding:16px}
+
+  /* Footer */
+  footer{
+    background:#0c0f14; color:var(--muted); padding:18px; text-align:center; border-top:1px solid rgba(255,255,255,.06)
+  }
+  .social-icons a{opacity:.8; margin:0 6px; display:inline-block; transition:.2s}
+  .social-icons a:hover{opacity:1; transform:translateY(-2px)}
+
+  /* Helpers */
+  .hidden{display:none!important}
+  .pulse{animation:pulse .8s ease}
+  @keyframes pulse{50%{transform:scale(1.03)}}
+  .slide-in{animation:slideIn .35s ease both}
+  @keyframes slideIn{from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)}}
+
+  /* Responsive */
+  @media (max-width: 980px){
+    aside{display:none}
+    .hero{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside aria-label="Navegación principal">
+    <div class="brand">
+      <img src="2.png" alt="LETRAVIVA">
+      <span>LETRAVIVA</span>
+    </div>
+
+    <nav>
+      <button id="btnInicio" class="nav-btn active" title="Inicio">
+        <!-- home -->
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 3l9 7.5v8a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2v-8z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Inicio
+      </button>
+      <button id="btnCatalogo" class="nav-btn" title="Catálogo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Catálogo
+      </button>
+      <button id="btnBusqueda" class="nav-btn" title="Búsqueda avanzada">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Búsqueda avanzada
+      </button>
+      <button id="btnFavoritos" class="nav-btn" title="Mis Libros">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 4h7a4 4 0 0 1 4 4v12l-4-2-4 2V8a4 4 0 0 0-4-4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        Mis Libros
+      </button>
+      <button id="btnAcerca" class="nav-btn" title="Acerca de">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 8.5h.01M11 12h1v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Acerca de
+      </button>
+    </nav>
+  </aside>
+
+  <main>
+    <header id="headerApp">
+      <input id="buscadorGlobal" placeholder="Buscar libros, autores..." />
+      <!-- Botón importar JSON opcional (no altera lo existente) -->
+      <button id="btnImport" class="ghost" title="Importar catálogo JSON">Importar JSON</button>
+      <input id="fileImport" type="file" accept="application/json" class="hidden" />
+    </header>
+
+    <!-- INICIO / LOBBY -->
+    <section id="inicio" class="active">
+      <div class="hero">
+        <div class="hero-card slide-in">
+          <div class="spark" aria-hidden="true"></div>
+          <h1>Tu lectura, más clara y dinámica</h1>
+          <p>"Bienvenido a tu rincón de lectura digital. Descubre, organiza y vive tus libros como nunca antes..."</p>
+          <div class="kpis" id="kpisPanel">
+            <div class="kpi"><div>Leídos</div><b id="kpiLeidos">0</b></div>
+            <div class="kpi"><div>Por leer</div><b id="kpiPorLeer">0</b></div>
+            <div class="kpi"><div>Favoritos</div><b id="kpiFavs">0</b></div>
+          </div>
+        </div>
+        <div class="carousel slide-in" id="carousel">
+          <div class="carousel-slide" id="carouselSlide">
+            <div class="carousel-item">
+              <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=1400&auto=format&fit=crop" alt="Lee sin distracciones">
+              <div class="cap">Explora, organiza y disfruta tu biblioteca.</div>
+            </div>
+            <div class="carousel-item">
+              <img src="https://images.unsplash.com/photo-1496104679561-38b3b4d096c3?q=80&w=1400&auto=format&fit=crop" alt="Favoritos y listas">
+              <div class="cap">Guarda favoritos y crea listas personalizadas.</div>
+            </div>
+            <div class="carousel-item">
+              <img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?q=80&w=1400&auto=format&fit=crop" alt="Registro de lectura">
+              <div class="cap">Consulta tu registro por género, año o autor.</div>
+            </div>
+          </div>
+          <div class="c-ctrl">
+            <button id="prevSlide" aria-label="Anterior">‹</button>
+            <button id="nextSlide" aria-label="Siguiente">›</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATÁLOGO -->
+    <section id="catalogo" aria-label="Catálogo" class="hidden">
+      <div class="toolbar">
+        <input id="buscarCatalogo" class="chip" placeholder="Buscar por título o autor..." />
+        <select id="ordenCatalogo" title="Orden">
+          <option value="tituloAsc">Título A-Z</option>
+          <option value="tituloDesc">Título Z-A</option>
+          <option value="anioDesc">Año ↓</option>
+          <option value="anioAsc">Año ↑</option>
+        </select>
+        <select id="filtroGenero"><option value="">Género (todos)</option></select>
+        <select id="filtroAutor"><option value="">Autor (todos)</option></select>
+        <select id="filtroAnio"><option value="">Año (todos)</option></select>
+        <button id="limpiarFiltros" class="ghost">Limpiar filtros</button>
+      </div>
+      <div class="libros-grid" id="gridCatalogo">
+        
+        <!-- Quedará vacío hasta que pegues tus libros -->
+      </div>
+    </section>
+
+    <!-- BÚSQUEDA AVANZADA -->
+    <section id="busquedaAvanzada" class="hidden">
+      <h3 style="padding:10px 24px; margin:0 0 6px">Búsqueda avanzada</h3>
+      <form id="formBusquedaAvanzada" style="padding:0 24px; display:flex; gap:8px; flex-wrap:wrap">
+        <input class="chip" placeholder="Título" id="tituloFiltro" />
+        <input class="chip" placeholder="Autor" id="autorFiltro" />
+        <button type="submit" class="btn primary">Buscar</button>
+      </form>
+      <div id="resultadosAvanzada" class="libros-grid" style="margin-top:6px"></div>
+    </section>
+
+    <!-- MIS LIBROS -->
+    <section id="favoritos" class="hidden">
+      <h2 style="padding:10px 24px; margin:0 0 8px">Mis Libros</h2>
+      <div class="tabs" role="tablist">
+        <button data-tab="favoritos" class="active">Favoritos</button>
+        <button data-tab="porLeer">Por leer</button>
+        <button data-tab="leidos">Leídos</button>
+        <button data-tab="resenas">Mis reseñas</button>
+        <button data-tab="listas">Listas</button>
+      </div>
+      <div id="favoritosContent">
+        <div id="gridFavoritos" class="libros-grid"></div>
+        <div id="gridPorLeer" class="libros-grid hidden"></div>
+        <div id="gridLeidos" class="libros-grid hidden"></div>
+        <div id="misResenas" class="hidden" style="padding:8px"></div>
+
+        <!-- Listas personalizadas -->
+        <div id="misListas" class="hidden" style="padding:12px 24px">
+          <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap">
+            <input id="nombreLista" class="chip" placeholder="Nombre de la nueva lista" />
+            <button id="crearLista" class="btn primary">Crear lista</button>
+          </div>
+          <div id="contenedorListas" class="slide-in"></div>
+        </div>
+      </div>
+    </section>
+    <!-- ACERCA -->
+<section id="acercaDe" class="hidden" style="padding: 60px 24px; background: radial-gradient(1200px 800px at 20% -10%, #17203a 0%, #0f1115 50%, #0f1115 100%); color:var(--text); font-family:'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; display:flex; flex-direction:column; align-items:center;">
+  <h3 style="padding-bottom: 24px; text-align:center; font-size:2rem; color:var(--brand);">Acerca de LETRAVIVA</h3>
+
+  <div style="background-color:var(--panel); padding: 40px 32px; border-radius: var(--radius); max-width: 900px; box-shadow: var(--shadow);">
+    
+    <p style="font-size: 1.3rem; line-height: 1.8; color: var(--text); text-align: justify; margin-bottom: 24px;">
+      <strong style="color: var(--brand); font-size:1.5rem;">En LETRAVIVA creemos que la lectura es una puerta abierta hacia el conocimiento, la imaginación y el crecimiento personal.</strong> 
+      Sin embargo, sabemos que en los últimos años el hábito de leer ha disminuido entre los jóvenes, desplazado por un ritmo de vida acelerado y la saturación de otros medios.
+    </p>
+
+    <p style="font-size: 1.2rem; line-height: 1.8; color: var(--muted); margin-bottom: 24px;">
+      Nuestro objetivo es acercar la literatura a las nuevas generaciones de una forma <strong style="color: var(--brand);">más accesible, atractiva y adaptada a su realidad digital</strong>, para que descubrir un libro sea tan fácil como dar un clic. Queremos que los jóvenes no solo lean más, sino que <strong style="color: var(--brand);">redescubran el placer de sumergirse en historias que marcan y transforman</strong>.
+    </p>
+
+    <p style="font-size: 1.2rem; line-height: 1.8; color: var(--muted); margin-bottom: 24px;">
+      Este proyecto forma parte de la <strong style="color: var(--brand-2);">Ruta Supérate del Programa de Becas BBVA</strong>, una iniciativa que busca desarrollar habilidades, despertar talentos y fomentar el compromiso social de los becarios. LETRAVIVA nace como un compromiso con nuestra comunidad: <strong style="color: var(--brand);">rescatar y fortalecer el hábito de la lectura</strong>, para que las letras sigan siendo un puente hacia un futuro más consciente, crítico y creativo.
+    </p>
+
+    <p style="font-size: 1.2rem; line-height: 1.8; color: var(--text); font-weight:600; margin-bottom: 16px;">
+      Creemos que leer no es solo un pasatiempo:
+    </p>
+
+    <ul style="font-size:1.2rem; line-height:1.8; color: var(--muted); margin-left: 32px; margin-bottom: 24px;">
+      <li><strong style="color: var(--brand);">Es ampliar nuestra visión del mundo.</strong></li>
+      <li><strong style="color: var(--brand);">Es cultivar empatía y pensamiento crítico.</strong></li>
+      <li><strong style="color: var(--brand);">Es dar voz a nuestra historia y nuestras ideas.</strong></li>
+    </ul>
+
+    <p style="font-size: 1.2rem; line-height: 1.8; color: var(--muted); margin-bottom: 24px;">
+      Por eso, en LETRAVIVA encontrarás una plataforma donde cada joven pueda explorar, organizar y disfrutar de su biblioteca personal, marcando sus libros favoritos, creando listas y registrando su progreso lector.
+    </p>
+
+    <p style="font-size:1.35rem; line-height:1.8; color: var(--brand); font-weight:700; text-align:center; margin-top: 32px;">
+      Porque leer es vivir, y vivir es compartir lo que aprendemos.
+    </p>
+
+  </div>
+</section>
+
+<!-- Modal -->
+<div id="modal" role="dialog" aria-hidden="true">
+  <div class="modal-card slide-in" id="modalCard">
+    <div class="modal-header">
+      <div id="modalTitle" style="font-weight:700">Título</div>
+      <button id="closeModal" class="btn">Cerrar</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<footer>
+  &copy; 2025 LETRAVIVA • Diseño minimalista
+  <div class="social-icons" style="margin-top:8px">
+    <a href="#" title="Facebook">FB</a>
+    <a href="#" title="Instagram">IG</a>
+    <a href="#" title="X">X</a>
+    <a href="#" title="YouTube">YT</a>
+  </div>
+</footer>
+<script>
+/* =======================
+   Carrusel (lobby)
+======================= */
+const slide = document.getElementById('carouselSlide');
+const slides = () => Array.from(slide?.children || []);
+let indexSlide = 0;
+function showSlide(i){
+  if(!slide) return;
+  const total = slides().length;
+  indexSlide = (i + total) % total;
+  slide.style.transform = `translateX(${-indexSlide * 100}%)`;
+}
+document.getElementById('prevSlide')?.addEventListener('click', ()=> showSlide(indexSlide - 1));
+document.getElementById('nextSlide')?.addEventListener('click', ()=> showSlide(indexSlide + 1));
+setInterval(()=> showSlide(indexSlide + 1), 5000);
+
+/* =======================
+   Datos — DEJA EL CATÁLOGO VACÍO
+   Pega aquí tus libros como array de objetos { id, titulo, autor, año, genero, idioma, portada, pdf }
+======================= */
+const librosData = (function(){
+  return [    {
+      id: 1,
+      titulo: "Pedro Paramo",
+      autor: "Juan Rulfo",
+      año: 1967,
+      genero: "Ficcion",
+      idioma: "Español",
+      portada: "https://m.media-amazon.com/images/I/71Iy0Svh7SL.jpg",
+      pdf: "https://web.seducoahuila.gob.mx/biblioweb/upload/Juan%20Rulfo%20-%20Pedro%20P%C3%A1ramo.pdf"
+    },
+    {
+      id: 2,
+      titulo: "Las Batallas en el Desierto",
+      autor: "Jose Emilio Pacheco",
+      año: 1981,
+      genero: "Novela",
+      idioma: "Español",
+      portada: "https://archive.org/services/img/las-batallas-en-el-desierto-jose-emilio-pacheco/full/pct:200/0/default.jpg",
+      pdf: "https://biblioteca-digital.universidadcolumbia.edu.mx/acervo/LITERATURA/Las_batallas_en_el_desierto-Jose_Emilio_Pacheco.pdf"
+    },
+    {
+      id: 3,
+      titulo: "Don Quijote de la Mancha",
+      autor: "Miguel de Cervantes",
+      año: 1605,
+      genero: "Novela",
+      idioma: "Español",
+      portada: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=400&q=80",
+      pdf: "https://www.planetebook.com/free-ebooks/don-quixote.pdf"
+    },
+    {
+  id: 4,
+  titulo: "Rebelión en la granja",
+  autor: "George Orwell",
+  año: 1945,
+  genero: "Satira política",
+  idioma: "Inglés",
+  portada: "https://m.media-amazon.com/images/I/81W3teIatpL._UF894,1000_QL80_.jpg",
+  pdf: "https://www.planetebook.com/free-ebooks/animal-farm.pdf"
+},
+{
+  id: 5,
+  titulo: "Bartleby, el escribiente",
+  autor: "Herman Melville",
+  año: 1853,
+  genero: "Relato",
+  idioma: "Inglés",
+  portada: "https://m.media-amazon.com/images/I/611N7uAQSML._UF1000,1000_QL80_.jpg",
+  pdf: "https://moglen.law.columbia.edu/LCS/bartleby.pdf"
+},
+{
+  id: 6,
+  titulo: "El viejo y el mar",
+  autor: "Ernest Hemingway",
+  año: 1952,
+  genero: "Novela",
+  idioma: "Español",
+  portada: "https://tankmuseumshop.org/cdn/shop/products/oldman.jpg?v=1748338242&width=640",
+  pdf: "https://www.arvindguptatoys.com/arvindgupta/oldmansea.pdf"
+},
+{
+  id: 7,
+  titulo: "Carta de una desconocida",
+  autor: "Stefan Zweig",
+  año: 1922,
+  genero: "Novela breve",
+  idioma: "Español",
+  portada: "https://elsitiodemirecreozaragoza.wordpress.com/wp-content/uploads/2021/12/719dsnpn-kl.jpg",
+  pdf: "https://www.alianzaeditorial.es/primer_capitulo/carta-de-una-desconocida-veinticuatro-horas-en-la-vida-de-una-mujer.pdf"
+},
+{
+  id: 8,
+  titulo: "El jugador",
+  autor: "Fiódor Dostoyevski",
+  año: 1866,
+  genero: "Drama psicológico",
+  idioma: "Ingles",
+  portada: "https://katakrak.net/sites/default/files/portadas/9788420690667.jpeg",
+  pdf: "https://www.argentina.gob.ar/sites/default/files/el_jugador_dostoyevski.pdf"
+},
+{
+  id: 9,
+  titulo: "Siddhartha",
+  autor: "Hermann Hesse",
+  año: 1922,
+  genero: "Filosófica",
+  idioma: "Ingles",
+  portada: "https://m.media-amazon.com/images/I/61urry+xagL._UF894,1000_QL80_.jpg",
+  pdf: "https://hesse.projects.gss.ucsb.edu/works/locked/sidd-encr.PDF"
+},
+{
+  id: 10,
+  titulo: "Fahrenheit 451",
+  autor: "Ray Bradbury",
+  año: 1953,
+  genero: "Ciencia ficción",
+  idioma: "Ingles",
+  portada: "https://tiendaenlinea.profetica.com.mx/imagenes/9786073/978607380674.GIF",
+  pdf: "https://web.english.upenn.edu/~cavitch/pdf-library/Bradbury_Fahrenheit_451.pdf"
+},
+{
+  id: 11,
+  titulo: "La muerte de Iván Ilich",
+  autor: "León Tolstói",
+  año: 1886,
+  genero: "Filosófica",
+  idioma: "Ruso",
+  portada: "https://m.media-amazon.com/images/I/51WLyXvHEUL._AC_UF1000,1000_QL80_.jpg",
+  pdf: "https://web.stanford.edu/~jsabol/existentialism/materials/tolstoy_death_ilyich.pdf"
+},
+{
+  id: 12,
+  titulo: "Crónica de una muerte anunciada",
+  autor: "Gabriel García Márquez",
+  año: 1981,
+  genero: "Novela corta",
+  idioma: "Español",
+  portada: "https://www.planetadelibros.com.mx/usuaris/libros/fotos/203/original/portada_cronica-de-una-muerte-anunciada_gabriel-garcia-marquez_201507162055.jpg",
+  pdf: "https://unisinucartagena.edu.co/wp-content/uploads/2020/07/Cronica_de_una_Muerte_Anunciada-Gabriel_Garcia_Marquez.pdf"
+},
+{
+  id: 13,
+  titulo: "Bestiario",
+  autor: "Julio Cortazar",
+  año: 1986,
+  genero: "Ficción",
+  idioma: "Español",
+  portada: "https://m.media-amazon.com/images/I/71+Vhz87LHL._UF894,1000_QL80_.jpg",
+  pdf: "https://guao.org/sites/default/files/biblioteca/Bestiario.pdf"
+},
+{
+  id: 14,
+  titulo: "Ensayo sobre la ceguera",
+  autor: "José Saramago",
+  año: 1995,
+  genero: "Ficción filosófica",
+  idioma: "Portugués",
+  portada: "https://m.media-amazon.com/images/I/71vQn5KJcgL._UF894,1000_QL80_.jpg",
+  pdf: "https://web.seducoahuila.gob.mx/biblioweb/upload/Saramago,%20Jose%20-%20Ensayo%20sobre%20la%20ceguera.pdf"
+},
+{
+  id: 15,
+  titulo: "Aura",
+  autor: "Carlos Fuentes",
+  año: 1962,
+  genero: "Novela corta",
+  idioma: "Español",
+  portada: "https://lalibreriademerce.wordpress.com/wp-content/uploads/2014/01/novela-aura-de-carlos-fuentes.jpg",
+  pdf: "https://brasilia.cervantes.es/imagenes/file/biblioteca/pdf/carlos_fuentes_aura.pdf"
+},
+{
+  id: 16,
+  titulo: "El Coronel no tiene quien le escriba",
+  autor: "Gabriel Garcia Marquez",
+  año: 1955,
+  genero: "Realismo mágico",
+  idioma: "Español",
+  portada: "https://m.media-amazon.com/images/I/81s2-pFxMVL._UF1000,1000_QL80_.jpg",
+  pdf: "https://lacordaire.edu.co/wp-content/uploads/2020/03/el_coronel_no_tiene_quien_le_escriba.pdf"
+},
+{
+  id: 17,
+  titulo: "Demian",
+  autor: "Hermann Hesse",
+  año: 1919,
+  genero: "Filosófica",
+  idioma: "Alemán",
+  portada: "https://cdn.kobo.com/book-images/528ba1c3-c2c3-4a25-b4b2-af2325be1c5c/1200/1200/False/demian-29.jpg",
+  pdf: "https://bibliotecadigital.ilce.edu.mx/Colecciones/ObrasClasicas/_docs/Demian_HermannHesse.pdf"
+},
+{
+  id: 18,
+  titulo: "Cuentos de amor de locura y de muerte",
+  autor: "Horacio Quiroga",
+  año: 1917,
+  genero: "Ficcion",
+  idioma: "Español",
+  portada: "https://www.penguinlibros.com/mx/1965708-large_default/cuentos-de-amor-de-locura-y-de-muerte.webp",
+  pdf: "https://upload.wikimedia.org/wikipedia/commons/e/ee/Cuentos_de_amor_de_locura_y_de_muerte_-_Horacio_Quiroga.pdf"
+},
+{
+  id: 19,
+  titulo: "Los cachorros",
+  autor: "Mario Vargas Llosa",
+  año: 1967,
+  genero: "Novela corta",
+  idioma: "Español",
+  portada: "https://librosccs.com/cdn/shop/files/libro-los-jefes-los-cachorros-mario-vargas-llosa.jpg?v=1703387969&width=1946",
+  pdf: "https://csb.edu.mx/pdf/secundaria/tareas/3loscachorrosdemariovargasllosaespanol.pdf"
+},
+{
+  id: 20,
+  titulo: "Los relámpagos de agosto",
+  autor: "Jorge Ibargüengoitia",
+  año: 1965,
+  genero: "Sátira",
+  idioma: "Español",
+  portada: "https://elemblob.blob.core.windows.net/media/los_relampagos_de_agosto5611b1622c8f0_300h.jpg",
+  pdf: "http://coralito.umar.mx:8383/jspui/bitstream/123456789/1122/1/Los%20relampagos%20de%20agosto.pdf"
+},
+{
+  id: 21,
+  titulo: "La Multitud Errante",
+  autor: "Laura Restrepo",
+  año: 2001,
+  genero: "Ficcion",
+  idioma: "Español",
+  portada: "https://i.pinimg.com/474x/92/1c/35/921c3572558d108d549ee42d326488ef.jpg",
+  pdf: "https://www.bnjm.cu/img/noticias/2021/8/25/Restrepo,%20Laura%20-%20La%20multitud%20errante.pdf"
+},
+{
+  id: 22,
+  titulo: "El Aleph",
+  autor: "Jorge Luis Borges",
+  año: 1949,
+  genero: "Cuento",
+  idioma: "Español",
+  portada: "https://m.media-amazon.com/images/I/610Upk1dApL._UF894,1000_QL80_.jpg",
+  pdf: "https://ens9004-infd.mendoza.edu.ar/sitio/literatura-argentina/upload/0010-_BORGES_J.L._-_El-Aleph.pdf"
+},
+{
+  id: 23,
+  titulo: "Emma Zunz",
+  autor: "Jorge Luis Borges",
+  año: 1949,
+  genero: "Cuento",
+  idioma: "Español",
+  portada: "https://covers.openlibrary.org/b/id/8231512-L.jpg",
+  pdf: "https://colegioamjaner.cl/wp-content/uploads/2025/03/1Medio-Seleccion-de-Cuentos.pdf"
+},
+{
+  id: 24,
+  titulo: "Un viejo que leía novelas de amor",
+  autor: "Luis Sepúlveda",
+  año: 1989,
+  genero: "Ficcion",
+  idioma: "Español",
+  portada: "https://images.cdn1.buscalibre.com/fit-in/360x360/2d/86/2d86a4da142193a750e99bbafba8a279.jpg",
+  pdf: "https://charlaenespanol.wordpress.com/wp-content/uploads/2013/11/el-viejo-que-leia-novelas-de-amor.pdf"
+},
+{
+  id: 25,
+  titulo: "El Pozo",
+  autor: "Juan Carlos Onetti",
+  año: 1939,
+  genero: "Ficcion",
+  idioma: "Español",
+  portada: "https://m.media-amazon.com/images/I/71NT-gq90rL._UF894,1000_QL80_.jpg",
+  pdf: "https://ciudadseva.com/texto/axolotl/"
+},
+{
+  id: 26,
+  titulo: "Final del juego",
+  autor: "Julio Cortázar",
+  año: 1956,
+  genero: "Cuento",
+  idioma: "Español",
+  portada: "https://m.media-amazon.com/images/I/71ZLlsxWzzL._UF894,1000_QL80_.jpg",
+  pdf: "https://biblioteca.choapa.cl/Libros/julio-cortazar-final-del-juego.pdf"
+},
+{
+  id: 27,
+  titulo: "Ficciones",
+  autor: "Jorge Luis Borges",
+  año: 1944,
+  genero: "Cuento",
+  idioma: "Español",
+  portada: "https://www.culturaytendencias.cl/wp-content/uploads/2021/08/BorgesFicciones1111.jpg",
+  pdf: "https://web.seducoahuila.gob.mx/biblioweb/upload/borges%20jorge%20-%20ficciones.pdfS"
+},
+{
+  id: 28,
+  titulo: "La máscara de la muerte roja",
+  autor: "Edgar Allan Poe",
+  año: 1841,
+  genero: "Ficcion - Terror ",
+  idioma: "Ingles",
+  portada: "https://http2.mlstatic.com/D_NQ_NP_753901-CBT69523561827_052023-O.webp",
+  pdf: "https://campuseducativo.santafe.edu.ar/wp-content/uploads/La-m%C3%A1scara-de-la-muerte-roja.pdf"
+},
+{
+  id: 29,
+  titulo: "El Tunel",
+  autor: "Ernesto Sabato",
+  año: 1902,
+  genero: "Ficcion",
+  idioma: "Español",
+  portada: "https://gandhi.vtexassets.com/arquivos/ids/6706835/9786070784057.jpg?v=638695387365000000",
+  pdf: "https://www.ues.mx/movilidad/Docs/MovilidadAcademica/Libro_El_Tunel.pdf"
+},
+{
+  id: 30,
+  titulo: "La increíble y triste historia de la cándida Eréndira y de su abuela desalmada",
+  autor: "Gabriel Garcia Marquez",
+  año: 1972,
+  genero: "Ficcion Literaria",
+  idioma: "Español",
+  portada: "https://covers.odilo.io/public/OdiloPlace_PRH_SPA_LICENCIAS/9788439730057_ORIGINAL.jpg",
+  pdf: "https://www.flyemail.com/public/libri/Garcia%20Marquez%20%20-%20La%20increible%20y%20triste%20historia%20de%20la%20candida%20Erendira%20y%20su%20abuela%20desalmada.pdf"
+},
+{
+  id: 31,
+  titulo: "Hijo de hombre",
+  autor: "Augusto Roa Bastos",
+  año: 1960,
+  genero: "Novela",
+  idioma: "Español",
+  portada: "https://ww2.ebookelo.com/images/cover/31620.jpg",
+  pdf: "https://dn790005.ca.archive.org/0/items/HijoDeHombreAugustoRoaBastos/Hijo%20de%20hombre%20-%20Augusto%20Roa%20Bastos.pdf"
+},
+{
+  id: 32,
+  titulo: "La casa de los espíritus",
+  autor: "Isabel Allende",
+  año: 1982,
+  genero: "Novela",
+  idioma: "Español",
+  portada: "https://m.media-amazon.com/images/I/816xOSfb2XL._UF1000,1000_QL80_.jpg",
+  pdf: "https://www.suneo.mx/literatura/subidas/Isabel%20Allende%20La%20Casa%20de%20los%20Esp%C3%ADritus.pdf"
+},
+{
+  id: 33,
+  titulo: "Los de abajo",
+  autor: "Mariano Azuela",
+  año: 1915,
+  genero: "Novela revolucionaria",
+  idioma: "Español",
+  portada: "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1361855141i/11376119.jpg",
+  pdf: "https://www.cch.unam.mx/sites/default/files/Los_de_abajo.pdf"
+},
+{
+  id: 34,
+  titulo: "El entenado",
+  autor: "Juan José Saer",
+  año: 1983,
+  genero: "Novela histórica",
+  idioma: "Español",
+  portada: "https://m.media-amazon.com/images/I/61vsYti4U3L.jpg",
+  pdf: "https://warwick.ac.uk/fac/arts/modernlanguages/applying/undergraduate/hispanicmodules/hp201ps/12_cuentos.pdf"
+},
+{
+  id: 35,
+  titulo: "Doce Cuentos Peregrinos",
+  autor: "Gabriel Garcia Marquez",
+  año: 1992,
+  genero: "Novela-Ficcion",
+  idioma: "Español",
+  portada: "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1620916033i/33566013.jpg",
+  pdf: "https://biblioteca.org.ar/libros/159774.pdf"
+},
+{
+  id: 36,
+  titulo: "Historias de cronopios y famas",
+  autor: "Julio Cortazar",
+  año: 1962,
+  genero: "Teatro",
+  idioma: "Ficcion",
+  portada: "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1626898446i/53999.jpg",
+  pdf: "https://biblioteca.choapa.cl/Libros/Historias-de-Cronopios-y-de-Famas%20-%20Julio%20Cortazar.pdf"
+},
+{
+  id: 37,
+  titulo: "Balún Canán",
+  autor: "Rosario Castellanos",
+  año: 1957,
+  genero: "Novela indígena",
+  idioma: "Español",
+  portada: "https://portadas.fondodeculturaeconomica.com/FEP/1000/FM11258.jpg",
+  pdf: "https://descargarlibrosenpdf.wordpress.com/wp-content/uploads/2017/05/castellanos-rosario-baluncanan.pdf"
+},
+{
+  id: 38,
+  titulo: "Ifigenia",
+  autor: "Teresa de la Parra",
+  año: 1924,
+  genero: "Novela",
+  idioma: "Español",
+  portada: "https://images-na.ssl-images-amazon.com/images/S/compressed.photo.goodreads.com/books/1432957998i/25629162.jpg",
+  pdf: "https://www.stockcero.com/pdfs/978-1-934768-12-9_SAMP.pdf"
+},
+{
+  id: 39,
+  titulo: "Cuentos, fábulas y lo demás es silencio",
+  autor: "Augusto Monterroso",
+  año: 1996,
+  genero: "Ficcion",
+  idioma: "Español",
+  portada: "https://img.perlego.com/book-covers/3513480/9788490562130.jpg",
+  pdf: "https://diariodelgallo.wordpress.com/wp-content/uploads/2011/01/cuentos-y-fabulas-de-augusto-monterroso.pdf"
+},
+{
+  id: 40,
+  titulo: "Los pasos perdidos",
+  autor: "Alejo Carpentier",
+  año: 1953,
+  genero: "Novela filosófica",
+  idioma: "Español",
+  portada: "https://m.media-amazon.com/images/I/91fDnz400JL._UF1000,1000_QL80_.jpg",
+  pdf: "https://germarmu.wordpress.com/wp-content/uploads/2014/09/alejo-carpentier-los-pasos-perdidos.pdf"
+},
+{
+  id: 41,
+  titulo: "La tregua",
+  autor: "Mario Benedetti",
+  año: 1960,
+  genero: "Novela",
+  idioma: "Español",
+  portada: "https://m.media-amazon.com/images/I/61xcUlIJ24L._UF894,1000_QL80_.jpg",
+  pdf: "https://www.tomasdeaquino.cl/upfiles/documentos/04012018_516am_5a4e1b36bb7f6.pdf"
+},
+{
+  id: 42,
+  titulo: "El astillero",
+  autor: "Juan Carlos Onetti",
+  año: 1961,
+  genero: "Novela",
+  idioma: "Español",
+  portada: "https://cvc.cervantes.es/img/onetti/obra_astillero_600.jpg",
+  pdf: "https://web.seducoahuila.gob.mx/biblioweb/upload/Onetti,%20Juan%20Carlos%20-%20El%20Astillero.pdf"
+},
+{
+  id: 43,
+  titulo: "Confabulario",
+  autor: "Juan Jose Arreola",
+  año: 1952,
+  genero: "Ficcion",
+  idioma: "Español",
+  portada: "https://pdlibrosmex.cdnstatics2.com/usuaris/libros/thumbs/f7077ba7-c9a0-4435-ad08-d3c5ee467e8f/d_360_620/portada_confabulario_juan-jose-arreola_201506162030.webp",
+  pdf: "http://samy.monocromatico.net/buks/ARREOLA%20JUAN%20JOSE%20-%20Confabulario.pdf"
+},
+{
+  id: 44,
+  titulo: "Trilce y Los heraldos negros",
+  autor: "César Vallejo",
+  año: 1919,
+  genero: "Poesia",
+  idioma: "Español",
+  portada: "https://buenosaires.gob.ar/sites/default/files/media/image/2019/11/04/c8cad8bc8fc29a348c69bf5a608035f051e5722d.png",
+  pdf: "https://fundacionbbva.pe/wp-content/uploads/2018/05/libro_000007.pdf"
+},
+{
+  id: 45,
+  titulo: "Del amor y otros demonios",
+  autor: "Gabriel García Márquez",
+  año: 1994,
+  genero: "Novela",
+  idioma: "Español",
+  portada: "https://m.media-amazon.com/images/I/719Eiu6iydL._UF894,1000_QL80_.jpg",
+  pdf: "https://biblioteca.choapa.cl/Libros/Del-amor-y-otros-demonios%20-%20Gabriel%20Garcia%20Marquez.pdf"
+},
+{ 
+  id: 46,
+  titulo: 'El Principito',
+  autor: 'Antoine de Saint-Exupery',
+  año: 1943,
+  genero: 'Fabula / Infantil',
+  idioma: 'Frances',
+  portada: 'https://www.planetadelibros.com.mx/usuaris/libros/thumbs/9562618b-3ef1-4309-836e-95bbce246e21/d_1200_1200/portada_el-principito-edicion-color_antoine-de-saint-exupery_201606152320.webp',
+  pdf: 'https://www.imprentanacional.go.cr/editorialdigital/libros/literatura%20infantil/el_principito_edincr.pdf'
+},
+{
+  id: 47,
+  titulo: 'Alicia en el pais de las maravillas',
+  autor: 'Lewis Carroll',
+  año: 1865,
+  genero: 'Fantasia',
+  idioma: 'Ingles',
+  portada: 'https://images.cdn3.buscalibre.com/fit-in/360x360/09/ad/09ad8d3ff4ca69bd178e8dcab2685ac8.jpg',
+  pdf: 'https://www.ucm.es/data/cont/docs/119-2014-02-19-Carroll.AliciaEnElPaisDeLasMaravillas.pdf'
+},
+{
+  id: 48,
+  titulo: 'La metamorfosis',
+  autor: 'Franz Kafka',
+  año: 1915,
+  genero: 'Novela corta / Existencialismo',
+  idioma: 'Aleman',
+  portada: 'https://b3442087.smushcdn.com/3442087/wp-content/uploads/2023/11/Franz-Kafka-La-metamorfosis.jpg.webp?lossy=2&strip=1&webp=1',
+  pdf: 'https://web.seducoahuila.gob.mx/biblioweb/upload/Kafka%20Franz%20-%20La%20metamorfosis.pdf'
+},
+{
+  id: 49,
+  titulo: 'De ratones y hombres',
+  autor: 'John Steinbeck',
+  año: 1937,
+  genero: 'Drama',
+  idioma: 'Ingles',
+  portada: 'https://m.media-amazon.com/images/I/51PkNduAwlL._UF894,1000_QL80_.jpg',
+  pdf: 'https://vaventura.com/wp-content/uploads/2021/10/DeRatonesYHombres.pdf'
+},
+{
+  id: 50,
+  titulo: 'La llamada de Cthulhu',
+  autor: 'H.P. Lovecraft',
+  año: 1928,
+  genero: 'Terror',
+  idioma: 'Ingles',
+  portada: 'https://http2.mlstatic.com/D_NQ_NP_756587-MLA79747455775_102024-O.webp',
+  pdf: 'https://mrpoecrafthyde.wordpress.com/wp-content/uploads/2010/07/h-p-lovecraft-la-llamada-de-cthulhu.pdf'
+},
+{
+  id: 51,
+  titulo: 'La vuelta al mundo en 80 días',
+  autor: 'Julio Verne',
+  año: 1872,
+  genero: 'Aventura',
+  idioma: 'Frances',
+  portada: 'https://editorialgribaudo.com/wp-content/uploads/2021/03/COVER-Il-Giro-del-Mondo-in-80-Giorni-SPA-CC2021-copia-scaled.jpg',
+  pdf: 'https://web.seducoahuila.gob.mx/biblioweb/upload/Julio%20Verne%20-%20Vuelta%20al%20Mundo%20en%2080%20Dias.pdf'
+},
+{
+  id: 52,
+  titulo: 'El corazón de las tinieblas',
+  autor: 'Joseph Conrad',
+  año: 1899,
+  genero: 'Aventura',
+  idioma: 'Ingles',
+  portada: 'https://www.penguinlibros.com/mx/4804147-large_default/el-corazon-de-las-tinieblas-edicion-aniversario-fg.webp',
+  pdf: 'https://web.seducoahuila.gob.mx/biblioweb/upload/corcon25.pdf'
+},
+{
+  id: 53,
+  titulo: 'El retrato de Dorian Gray',
+  autor: 'Oscar Wilde',
+  año: 1890,
+  genero: 'Filosofica',
+  idioma: 'Ingles',
+  portada: 'https://pendulo.com/imagenes_grandes/9788417/978841786013.GIF',
+  pdf: 'https://www.imprentanacional.go.cr/editorialdigital/libros/literatura%20universal/el_retrato_de_dorian_grey.pdf'
+},
+{
+  id: 54,
+  titulo: 'La isla del Dr. Moreau',
+  autor: 'H.G. Wells',
+  año: 1896,
+  genero: 'Ciencia ficcion',
+  idioma: 'Ingles',
+  portada: 'https://www.alianzaeditorial.es/imagenes/libros/grande/9788420688404-la-isla-del-dr-moreau.jpg',
+  pdf: 'https://web.seducoahuila.gob.mx/biblioweb/upload/isla.pdf'
+},
+{
+  id: 55,
+  titulo: 'El mago de Oz',
+  autor: 'L. Frank Baum',
+  año: 1900,
+  genero: 'Fantasia',
+  idioma: 'Ingles',
+  portada: 'https://www.libreriavirtual.cu/images/portadas/El-maravilloso-mago-de-Oz.jpg',
+  pdf: 'https://bibliotecadigital.ilce.edu.mx/Colecciones/CuentosMas/ElMaravillosoMagoOz_Baum.pdf'
+},
+{
+  id: 56,
+  titulo: 'Candido',
+  autor: 'Voltaire',
+  año: 1759,
+  genero: 'Satira',
+  idioma: 'Frances',
+  portada: 'https://pendulo.com/imagenes_grandes/9788419/978841931124.GIF',
+  pdf: 'https://www.suneo.mx/literatura/subidas/Voltaire%20(Jean-Baptiste%20Poquelin)%20C%C3%A1ndido.pdf'
+},
+{
+  id: 57,
+  titulo: 'Las aventuras de Tom Sawyer',
+  autor: 'Mark Twain',
+  año: 1876,
+  genero: 'Aventura',
+  idioma: 'Ingles',
+  portada: 'https://www.alianzaeditorial.es/imagenes/libros/grande/9788491042686-las-aventuras-de-tom-sawyer.jpg',
+  pdf: 'https://web.seducoahuila.gob.mx/biblioweb/upload/Mark%20Twain%20-%20Las%20Aventuras%20de%20Tom%20Sawyer.pdf'
+},
+{
+  id: 58,
+  titulo: 'El principe feliz',
+  autor: 'Oscar Wilde',
+  año: 1888,
+  genero: 'Cuento',
+  idioma: 'Ingles',
+  portada: 'https://www.loqueleo.com/pa/uploads/2016/10/resized/600_el-principe-feliz-y-otros-cuentos.jpg',
+  pdf: 'https://www.argentina.gob.ar/sites/default/files/el_principe_feliz_-_oscar_wilde.pdf'
+},
+{
+  id: 59,
+  titulo: 'Platero y yo',
+  autor: 'Juan Ramon Jimenez',
+  año: 1914,
+  genero: 'Poesia / Prosa poetica',
+  idioma: 'Español',
+  portada: 'https://www.alianzaeditorial.es/imagenes/libros/grande/9788420650616-platero-y-yo.jpg',
+  pdf: 'https://sinabi.go.cr/biblioteca%20digital/biblioteca_ninos_jovenes/cuentos/literatura%20universal/Platero%20y%20yo/Platero%20y%20yo.pdf'
+},
+{
+  id: 60,
+  titulo: 'La dama de las camelias',
+  autor: 'Alexandre Dumas (hijo)',
+  año: 1848,
+  genero: 'Romantica',
+  idioma: 'Frances',
+  portada: 'https://images.cdn3.buscalibre.com/fit-in/360x360/9b/8b/9b8bdcbc590e5ae3c2dbd1b24c93daa8.jpg',
+  pdf: 'https://www.suneo.mx/literatura/subidas/Alejandro%20Dumas%20(hijo)%20La%20Dama%20de%20las%20Camelias.pdf'
+},
+{
+  id: 61,
+  titulo: 'Narración de Arthur Gordon Pym',
+  autor: 'Edgar Allan Poe',
+  año: 1838,
+  genero: 'Aventura',
+  idioma: 'Ingles',
+  portada: 'https://images.cdn2.buscalibre.com/fit-in/360x360/13/4a/134a985566f0006bfd5229a17a099367.jpg',
+  pdf: 'https://web.seducoahuila.gob.mx/biblioweb/upload/las_aventuras_de_arthur_gordon_pym.pdf'
+},
+  {
+    id: 62,
+    titulo: 'La caída de la Casa Usher',
+    autor: 'Edgar Allan Poe',
+    año: 1839,
+    genero: 'Terror',
+    idioma: 'Inglés',
+    portada: 'https://m.media-amazon.com/images/I/91Be+xJ5BuL._UF894,1000_QL80_.jpg',
+    pdf: 'https://bibliotecas.unileon.es/tULEctura/files/2014/02/La-ca%C3%ADda-de-la-Casa-Usher.pdf'
+  },
+  {
+    id: 63,
+    titulo: 'El gato negro',
+    autor: 'Edgar Allan Poe',
+    año: 1843,
+    genero: 'Terror',
+    idioma: 'Inglés',
+    portada: 'https://m.media-amazon.com/images/I/61CYnS5dyYL._UF894,1000_QL80_.jpg',
+    pdf: 'https://expolibros.fca.unam.mx/img/El_gato_negro.pdf'
+  },
+  {
+    id: 64,
+    titulo: 'El horla',
+    autor: 'Guy de Maupassant',
+    año: 1887,
+    genero: 'Terror psicológico',
+    idioma: 'Francés',
+    portada: 'https://m.media-amazon.com/images/I/91egha2rEvL._UF894,1000_QL80_.jpg',
+    pdf: 'https://web.seducoahuila.gob.mx/biblioweb/upload/Maupassant%20-%20El%20horla.pdf'
+  },
+  {
+    id: 65,
+    titulo: 'La nariz',
+    autor: 'Nikolái Gógol',
+    año: 1836,
+    genero: 'Sátira',
+    idioma: 'Ruso',
+    portada: 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiqi4U-kRCvUqLEYvUcLUN5dSO7KDfPXSfEbjHtz2aVRnkXTL13o_U4SOyy_-0ASuaeK7svUiOlvig24bUGxus4Ju1TlZ_K4zy8V0Zf16AtcnuluHij3wjpnH4OyC7f6o3-xKdxCuLyN2l4y_MgVKk5476920gmgLRDWv44mVYLP0ugoHZy0FkFwtgyH9g/s1280/230-la-nariz-nikolai-gogol.jpg',
+    pdf: 'https://www.cjpb.org.uy/wp-content/uploads/repositorio/serviciosAlAfiliado/librosDigitales/Gogol-Nariz.pdf'
+  },
+  {
+    id: 66,
+    titulo: 'La muerte en Venecia',
+    autor: 'Thomas Mann',
+    año: 1912,
+    genero: 'Drama',
+    idioma: 'Alemán',
+    portada: 'https://m.media-amazon.com/images/I/71yC5FMK1DL._UF894,1000_QL80_.jpg',
+    pdf: 'https://literaturaalemanaunlp.wordpress.com/wp-content/uploads/2010/04/la-muerte-en-venecia.pdf'
+  },
+  {
+    id: 67,
+    titulo: 'Macbeth',
+    autor: 'William Shakespeare',
+    año: 1606,
+    genero: 'Tragedia',
+    idioma: 'Inglés',
+    portada: 'https://www.penguinlibros.com/mx/1735685/macbeth-edicion-bilingue-los-mejores-clasicos.jpg',
+    pdf: 'https://cdn.pruebat.org/recursos/recursos/Macbeth.pdf'
+  },
+  {
+    id: 68,
+    titulo: 'Romeo y Julieta',
+    autor: 'William Shakespeare',
+    año: 1597,
+    genero: 'Tragedia',
+    idioma: 'Inglés',
+    portada: 'https://www.planetadelibros.com.mx/usuaris/libros/thumbs/6b78467a-a8e0-4da6-962e-bd2226b2b7d0/d_1200_1200/portada_romeo-y-julieta_william-shakespeare_201706212338.webp',
+    pdf: 'https://www.argentina.gob.ar/sites/default/files/romeo_y_julieta_-_william_shakespeare.pdf'
+  },
+  {
+    id: 69,
+    titulo: 'Hamlet',
+    autor: 'William Shakespeare',
+    año: 1603,
+    genero: 'Tragedia',
+    idioma: 'Inglés',
+    portada: 'https://m.media-amazon.com/images/I/71NZAaNgulL._UF894,1000_QL80_.jpg',
+    pdf: 'https://www.ungs.edu.ar/wp-content/uploads/pdfs_ediciones/Hamlet-completo.pdf'
+  },
+  {
+    id: 70,
+    titulo: 'Sueño de una noche de verano',
+    autor: 'William Shakespeare',
+    año: 1595,
+    genero: 'Comedia',
+    idioma: 'Inglés',
+    portada: 'https://images.cdn2.buscalibre.com/fit-in/360x360/bc/80/bc80255ae86d4c950992da9b3139eaa3.jpg',
+    pdf: 'https://uacmwillshakespeare.wordpress.com/wp-content/uploads/2011/03/suec3b1o-de-una-noche-de-verano-pdf.pdf'
+  },
+  {
+    id: 71,
+    titulo: 'El fantasma de Canterville',
+    autor: 'Oscar Wilde',
+    año: 1887,
+    genero: 'Comedia / Terror',
+    idioma: 'Inglés',
+    portada: 'https://www.normainfantilyjuvenil.com/co/uploads/2019/01/9580467463.jpg',
+    pdf: 'https://bibliotecadigital.ilce.edu.mx/Colecciones/ObrasClasicas/_docs/El_fantasma_de_Canterville-Oscar_Wilde.pdf'
+  },
+  {
+    id: 72,
+    titulo: 'Los viajes de Gulliver',
+    autor: 'Jonathan Swift',
+    año: 1726,
+    genero: 'Sátira',
+    idioma: 'Inglés',
+    portada: 'https://www.alianzaeditorial.es/imagenes/libros/grande/9788420683607-los-viajes-de-gulliver.jpg',
+    pdf: 'https://cdn.pruebat.org/recursos/recursos/Gulliver.pdf'
+  },
+  {
+    id: 73,
+    titulo: 'El diario de Ana Frank',
+    autor: 'Ana Frank',
+    año: 1947,
+    genero: 'Memorias',
+    idioma: 'Holandés',
+    portada: 'https://m.media-amazon.com/images/I/71k8-bjEmcS._UF894,1000_QL80_.jpg',
+    pdf: 'https://www.secst.cl/upfiles/documentos/29082016_1042am_57c465f3719b0.pdf'
+  },
+  {
+    id: 74,
+    titulo: 'Un héroe de nuestro tiempo',
+    autor: 'Mijaíl Lérmontov',
+    año: 1840,
+    genero: 'Novela psicológica',
+    idioma: 'Ruso',
+    portada: 'https://m.media-amazon.com/images/I/71Yc5681y5L.jpg',
+    pdf: 'https://roscuba.ru/images/pdf/lermontov_mijail_un_heroe_de_nuestro_tiempo.pdf'
+  },
+  {
+    id: 75,
+    titulo: 'La abadía de Northanger',
+    autor: 'Jane Austen',
+    año: 1817,
+    genero: 'Novela gótica',
+    idioma: 'Inglés',
+    portada: 'https://images.cdn3.buscalibre.com/fit-in/360x360/49/26/4926872bf930b5a7f4353f8978147d44.jpg',
+    pdf: 'https://www.alianzaeditorial.es/primer_capitulo/la-abadia-de-northanger.pdf'
+  },
+  {
+    id: 76,
+    titulo: 'La señorita Julia',
+    autor: 'August Strindberg',
+    año: 1888,
+    genero: 'Drama',
+    idioma: 'Sueco',
+    portada: 'https://www.alianzaeditorial.es/imagenes/libros/grande/9788420688190-la-senorita-julia.jpg',
+    pdf: 'https://ddooss.org/libros/August_Strindberg.pdf'
+  },
+  {
+    id: 80,
+    titulo: 'Noches blancas',
+    autor: 'Fiódor Dostoyevski',
+    año: 1848,
+    genero: 'Romántica',
+    idioma: 'Ruso',
+    portada: 'https://images.cdn3.buscalibre.com/fit-in/520x520/97/c4/97c4937fd3f75b21be65b7ef32d2590e.jpg',
+    pdf: 'https://bibliotecadigital.ilce.edu.mx/Colecciones/ObrasClasicas/_docs/NochesBlancas.pdf'
+  },
+  {
+    id: 81,
+    titulo: 'La dama del perrito',
+    autor: 'Antón Chéjov',
+    año: 1899,
+    genero: 'Romántica',
+    idioma: 'Ruso',
+    portada: 'https://m.media-amazon.com/images/I/91uHXbWDgaL._UF894,1000_QL80_.jpg',
+    pdf: 'https://www.ub.edu/las_nubes/archivo/16/nubesyclaros/textos/La-dama-del-perrito.pdf'
+  },
+  {
+    id: 84,
+    titulo: 'Marianela',
+    autor: 'Benito Pérez Galdós',
+    año: 1878,
+    genero: 'Romántica',
+    idioma: 'Español',
+    portada: ' https://www.progresando.com/wp-content/uploads/2022/12/KesaneMX-Marianela-benito-perez-galdos-biblioteca-escolar.jpg',
+    pdf: 'https://web.seducoahuila.gob.mx/biblioweb/upload/Marianela%20(1).pdf'
+  },
+  {
+    id: 85,
+    titulo: 'Tristán e Isolda',
+    autor: 'Gottfried von Strassburg',
+    año: 1210,
+    genero: 'Romántica',
+    idioma: 'Alemán',
+    portada: 'https://pendulo.com/imagenes_grandes/9786079/978607995267.GIF',
+    pdf: 'https://institutonacional.cl/wp-content/uploads/2017/01/tristan-e-isolda-joseph-bedier.pdf'
+  },
+  {
+    id: 86,
+    titulo: 'Beowulf',
+    autor: 'Anónimo',
+    año: 975,
+    genero: 'Épica',
+    idioma: 'Inglés antiguo',
+    portada: 'https://www.catedra.com/imagenes/libros/grande/9788437639499-beowulf.jpg',
+    pdf: 'https://bibliotecadigital.ilce.edu.mx/Colecciones/ObrasClasicas/_docs/BEOWULF_ObrasClas_BD.pdf'
+  }
+    // 🔧 PEGA AQUÍ TUS LIBROS (opcional). Ejemplo:
+    // { id: 1, titulo: "Ejemplo", autor: "Autor", año: 2000, genero: "Ficción", idioma: "Español", portada: "URL", pdf: "URL" }
+  
+  ];
+})();
+
+/* =======================
+   Estado local (mantiene claves originales)
+======================= */
+const STORAGE_KEYS = {
+  favorites:'lv_favorites_v1',
+  readStatus:'lv_readstatus_v1',
+  reviews:'lv_reviews_v1',
+  lists:'lv_lists_v1' // NUEVO: listas personalizadas (no rompe nada)
+};
+
+let favorites = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.favorites)||'[]'));
+let readStatus = JSON.parse(localStorage.getItem(STORAGE_KEYS.readStatus)||'{}');
+let reviews = JSON.parse(localStorage.getItem(STORAGE_KEYS.reviews)||'{}');
+let customLists = JSON.parse(localStorage.getItem(STORAGE_KEYS.lists)||'{}'); // { nombreLista: [ids] }
+
+function saveAll(){
+  localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(Array.from(favorites)));
+  localStorage.setItem(STORAGE_KEYS.readStatus, JSON.stringify(readStatus));
+  localStorage.setItem(STORAGE_KEYS.reviews, JSON.stringify(reviews));
+  localStorage.setItem(STORAGE_KEYS.lists, JSON.stringify(customLists));
+}
+function formatDate(d){const dt=new Date(d);return dt.toLocaleString();}
+
+/* =======================
+   UI helpers
+======================= */
+function svgHeart(fill=false){return fill
+  ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-6.716-4.304-9.428-7.017A5.5 5.5 0 0 1 10.1 6.456L12 8.3l1.9-1.844a5.5 5.5 0 0 1 7.528 7.527C18.716 16.696 12 21 12 21Z"/></svg>`
+  : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 21s-6.716-4.304-9.428-7.017A5.5 5.5 0 0 1 10.1 6.456L12 8.3l1.9-1.844a5.5 5.5 0 0 1 7.528 7.527C18.716 16.696 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+function svgBook(){return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 4h7a4 4 0 0 1 4 4v12l-4-2-4 2V8a4 4 0 0 0-4-4Z" stroke="currentColor" stroke-width="1.6"/></svg>`}
+function svgOpen(){return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M17 7H9m8 0v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`}
+function svgList(){return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 7h8M4 12h10M4 17h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`}
+
+/* =======================
+   Renderers (catalogo / tarjetas)
+======================= */
+function createBookCard(libro){
+  const card = document.createElement('article');
+  card.className='libro';
+  card.dataset.id=libro.id;
+  card.innerHTML = `
+    <img src="${libro.portada||''}" alt="Portada ${libro.titulo||''}" loading="lazy">
+    <div class="info">
+      <div class="titulo">${libro.titulo||'—'}</div>
+      <div class="autor">${libro.autor||'—'} • ${libro.año||'—'}</div>
+    </div>
+    <div class="card-controls">
+      <button class="btn favorite" title="Agregar/Quitar favorito">${favorites.has(libro.id)?svgHeart(true)+' Favorito':svgHeart(false)+' Guardar'}</button>
+      <button class="btn mark-read" title="Marcar leído/por leer">${readStatus[libro.id]==='leido'?'Leído':'Por leer'}</button>
+      <button class="btn open-detail" title="Abrir detalles">${svgOpen()} Detalles</button>
+      <button class="btn add-to-list" title="Añadir a lista">${svgList()} Añadir a lista</button>
+    </div>
+  `;
+  card.classList.add('slide-in');
+  card.querySelector('.favorite').addEventListener('click',(e)=>{e.stopPropagation(); toggleFavorite(libro.id);});
+  card.querySelector('.mark-read').addEventListener('click',(e)=>{e.stopPropagation(); toggleReadStatus(libro.id);});
+  card.querySelector('.open-detail').addEventListener('click',(e)=>{e.stopPropagation(); openDetailModal(libro);});
+  card.querySelector('.add-to-list').addEventListener('click',(e)=>{e.stopPropagation(); promptAddToList(libro.id);});
+  updateCardUI(libro.id, card);
+  return card;
+}
+
+function updateCardUI(id, card){
+  document.querySelectorAll(`.libro`).forEach(c=>{
+    if(Number(c.dataset.id)===id || !card){
+      const favBtn = c.querySelector('.favorite');
+      if(!favBtn) return;
+      if(favorites.has(id)){ favBtn.innerHTML = svgHeart(true)+' Favorito'; favBtn.classList.add('primary'); }
+      else { favBtn.innerHTML = svgHeart(false)+' Guardar'; favBtn.classList.remove('primary'); }
+      const mr = c.querySelector('.mark-read');
+      const status = readStatus[id]||'porLeer';
+      mr.textContent = status==='leido' ? 'Leído' : 'Por leer';
+      if(status==='leido'){ mr.classList.add('pulse'); setTimeout(()=>mr.classList.remove('pulse'),900); }
+    }
+  });
+  updateKpis();
+}
+
+function sortList(list, mode){
+  const byTitle = (a,b)=> a.titulo.localeCompare(b.titulo, 'es', {sensitivity:'base'});
+  const byYear = (a,b)=> (a.año||0) - (b.año||0);
+  if(mode==='tituloAsc') return list.sort(byTitle);
+  if(mode==='tituloDesc') return list.sort((a,b)=> byTitle(b,a));
+  if(mode==='anioAsc') return list.sort(byYear);
+  if(mode==='anioDesc') return list.sort((a,b)=> byYear(b,a));
+  return list;
+}
+
+function renderCatalog(){
+  const grid = document.getElementById('gridCatalogo'); if(!grid) return;
+  const q = (document.getElementById('buscarCatalogo')?.value||'').trim().toLowerCase();
+  const gen = document.getElementById('filtroGenero')?.value||'';
+  const aut = document.getElementById('filtroAutor')?.value||'';
+  const anio = document.getElementById('filtroAnio')?.value||'';
+  const order = document.getElementById('ordenCatalogo')?.value||'tituloAsc';
+
+  let list = librosData.filter(b=>{
+    const okQ = !q || (b.titulo||'').toLowerCase().includes(q) || (b.autor||'').toLowerCase().includes(q);
+    const okG = !gen || (b.genero||'')===gen;
+    const okA = !aut || (b.autor||'')===aut;
+    const okY = !anio || String(b.año||'')===anio;
+    return okQ && okG && okA && okY;
+  });
+
+  list = sortList(list, order);
+  grid.innerHTML='';
+  if(list.length===0){
+    grid.innerHTML = `<div style="grid-column:1/-1; color:var(--muted); padding:40px; text-align:center">
+      <div style="font-weight:700; margin-bottom:6px">Sin resultados</div>
+      <div>El catálogo está vacío o no coincide con los filtros.</div>
+    </div>`;
+  } else {
+    list.forEach(b=>grid.appendChild(createBookCard(b)));
+  }
+}
+
+function fillFacets(){
+  const selG = document.getElementById('filtroGenero');
+  const selA = document.getElementById('filtroAutor');
+  const selY = document.getElementById('filtroAnio');
+  const uniques = (arr)=> Array.from(new Set(arr.filter(Boolean))).sort((a,b)=> String(a).localeCompare(String(b),'es',{numeric:true}));
+  const generos = uniques(librosData.map(b=>b.genero));
+  const autores = uniques(librosData.map(b=>b.autor));
+  const anios = uniques(librosData.map(b=>b.año));
+  function fill(select, list, label){
+    select.innerHTML = `<option value="">${label} (todos)</option>`;
+    list.forEach(v=> select.innerHTML += `<option value="${v}">${v}</option>`);
+  }
+  if(selG) fill(selG, generos, 'Género');
+  if(selA) fill(selA, autores, 'Autor');
+  if(selY) fill(selY, anios, 'Año');
+}
+
+/* =======================
+   Favoritos / leído
+======================= */
+function toggleFavorite(id){
+  favorites.has(id) ? favorites.delete(id) : favorites.add(id);
+  saveAll();
+  updateCardUI(id);
+  renderFavoritosTabs();
+}
+function toggleReadStatus(id){
+  const current = readStatus[id] || 'porLeer';
+  readStatus[id] = (current==='leido') ? 'porLeer' : 'leido';
+  saveAll();
+  updateCardUI(id);
+  renderFavoritosTabs();
+}
+
+/* =======================
+   Listas personalizadas
+======================= */
+function promptAddToList(id){
+  const nombres = Object.keys(customLists);
+  if(nombres.length===0){ alert('Primero crea una lista en Mis Libros → Listas.'); return; }
+  const nombre = prompt(`Añadir libro a cuál lista?\n\n${nombres.join(' / ')}`);
+  if(!nombre) return;
+  if(!customLists[nombre]) customLists[nombre]=[];
+  if(!customLists[nombre].includes(id)) customLists[nombre].push(id);
+  saveAll();
+  renderListasUI();
+}
+
+function renderListasUI(){
+  const wrap = document.getElementById('contenedorListas');
+  if(!wrap) return;
+  wrap.innerHTML='';
+  const names = Object.keys(customLists);
+  if(names.length===0){
+    wrap.innerHTML = `<div style="color:var(--muted)">No tienes listas todavía.</div>`;
+    return;
+  }
+  names.forEach(nombre=>{
+    const ids = customLists[nombre]||[];
+    const section = document.createElement('section');
+    section.style.marginBottom = '14px';
+    section.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px">
+        <h4 style="margin:0">${nombre} <small style="color:var(--muted)">(${ids.length})</small></h4>
+        <div style="display:flex; gap:6px">
+          <button class="btn" data-rename="${nombre}">Renombrar</button>
+          <button class="btn" data-delete="${nombre}">Eliminar</button>
+        </div>
+      </div>
+      <div class="libros-grid" id="gridLista_${encodeURIComponent(nombre)}"></div>
+    `;
+    wrap.appendChild(section);
+    const grid = section.querySelector('.libros-grid');
+    ids.map(x=> librosData.find(b=> b.id===x)).filter(Boolean).forEach(b=> grid.appendChild(createBookCard(b)));
+    section.querySelector(`[data-rename="${nombre}"]`).addEventListener('click', ()=>{
+      const nuevo = prompt('Nuevo nombre para la lista:', nombre);
+      if(!nuevo || nuevo===nombre) return;
+      if(customLists[nuevo]){ alert('Ya existe una lista con ese nombre.'); return; }
+      customLists[nuevo] = customLists[nombre];
+      delete customLists[nombre];
+      saveAll(); renderListasUI();
+    });
+    section.querySelector(`[data-delete="${nombre}"]`).addEventListener('click', ()=>{
+      if(confirm(`¿Eliminar lista "${nombre}"?`)){
+        delete customLists[nombre];
+        saveAll(); renderListasUI();
+      }
+    });
+  });
+}
+
+/* =======================
+   Mis Libros (tabs) + reseñas
+======================= */
+function renderFavoritosTabs(){
+  const contFav = document.getElementById('gridFavoritos');
+  const contPL = document.getElementById('gridPorLeer');
+  const contL = document.getElementById('gridLeidos');
+  const resContainer = document.getElementById('misResenas');
+
+  if(contFav) contFav.innerHTML='';
+  if(contPL) contPL.innerHTML='';
+  if(contL) contL.innerHTML='';
+
+  const favArray = librosData.filter(b=> favorites.has(b.id));
+  favArray.forEach(b=> contFav && contFav.appendChild(createBookCard(b)));
+
+  const porLeer = librosData.filter(b=> (readStatus[b.id]||'porLeer')==='porLeer');
+  porLeer.forEach(b=> contPL && contPL.appendChild(createBookCard(b)));
+
+  const leidos = librosData.filter(b=> readStatus[b.id]==='leido');
+  leidos.forEach(b=> contL && contL.appendChild(createBookCard(b)));
+
+  if(resContainer){
+    resContainer.innerHTML='';
+    const keys = Object.keys(reviews);
+    if(keys.length===0){ resContainer.innerHTML='<p style="color:var(--muted)">No tienes reseñas todavía.</p>'; }
+    else{
+      keys.forEach(id=>{
+        const libros = librosData.find(x=> String(x.id)===String(id));
+        const bloc = document.createElement('div'); bloc.style.marginBottom='12px';
+        const title = document.createElement('div'); title.style.fontWeight='700'; title.textContent = (libros?libros.titulo:('Libro '+id));
+        bloc.appendChild(title);
+        (reviews[id]||[]).forEach(r=>{
+          const p = document.createElement('p'); p.style.margin='6px 0'; p.textContent = `— ${r.text} (${formatDate(r.date)})`;
+          bloc.appendChild(p);
+        });
+        resContainer.appendChild(bloc);
+      });
+    }
+  }
+  updateKpis();
+}
+
+function openDetailModal(libro){
+  const modal = document.getElementById('modal');
+  const modalBody = document.getElementById('modalBody');
+  const modalTitle = document.getElementById('modalTitle');
+  modalTitle.textContent = libro.titulo || 'Detalle';
+  modalBody.innerHTML = `
+    <div style="display:flex; gap:12px; align-items:flex-start">
+      <img src="${libro.portada||''}" alt="portada" style="width:120px;height:170px;object-fit:cover;border-radius:10px">
+      <div>
+        <p style="margin:0;font-weight:700">${(libro.autor||'—')} • ${(libro.año||'—')}</p>
+        <p style="color:#8b93a7;margin-top:6px">Género: ${libro.genero||'—'}</p>
+        <div style="margin-top:10px;display:flex;gap:8px; flex-wrap:wrap">
+          <button id="favModalBtn" class="btn">${favorites.has(libro.id)?svgHeart(true)+' Quitar favorito':svgHeart(false)+' Guardar'}</button>
+          <button id="markModalBtn" class="btn">${readStatus[libro.id]==='leido'?'Marcar por leer':'Marcar leído'}</button>
+          ${libro.pdf ? `<a href="${libro.pdf}" target="_blank" class="btn">${svgOpen()} Abrir PDF</a>` : ''}
+        </div>
+      </div>
+    </div>
+    <hr style="margin:12px 0; border:none; border-top:1px solid rgba(255,255,255,.08)">
+    <div>
+      <h4 style="margin:0 0 6px">Reseñas</h4>
+      <div id="reviewsList" style="min-height:40px"></div>
+      <textarea id="newReviewText" placeholder="Escribe tu reseña..." style="width:100%;min-height:70px;margin-top:8px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); color:var(--text); padding:10px; border-radius:10px; outline:none"></textarea>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button id="saveReview" class="btn primary">Guardar reseña</button>
+        <button id="closeModal2" class="btn">Cerrar</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('favModalBtn').addEventListener('click', ()=>{ toggleFavorite(libro.id); document.getElementById('favModalBtn').innerHTML = favorites.has(libro.id)?svgHeart(true)+' Quitar favorito':svgHeart(false)+' Guardar'; });
+  document.getElementById('markModalBtn').addEventListener('click', ()=>{ toggleReadStatus(libro.id); document.getElementById('markModalBtn').textContent = readStatus[libro.id]==='leido'?'Marcar por leer':'Marcar leído'; });
+  document.getElementById('closeModal2').addEventListener('click', ()=>closeModal());
+  const listEl = document.getElementById('reviewsList'); listEl.innerHTML='';
+  (reviews[libro.id]||[]).forEach(r=>{ const p=document.createElement('p'); p.textContent = `${r.text} — ${formatDate(r.date)}`; p.style.margin='6px 0'; listEl.appendChild(p); });
+  document.getElementById('saveReview').addEventListener('click', ()=>{
+    const txt = document.getElementById('newReviewText').value.trim();
+    if(!txt) return alert('Escribe una reseña antes de guardar.');
+    if(!reviews[libro.id]) reviews[libro.id]=[];
+    reviews[libro.id].unshift({text:txt,date: new Date().toISOString()});
+    saveAll();
+    const p=document.createElement('p'); p.textContent = `${txt} — ${formatDate(new Date().toISOString())}`; p.style.margin='6px 0'; listEl.prepend(p);
+    document.getElementById('newReviewText').value='';
+    renderFavoritosTabs();
+  });
+  modal.classList.add('active'); modal.setAttribute('aria-hidden','false');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('active'); document.getElementById('modal').setAttribute('aria-hidden','true'); }
+
+/* =======================
+   Navegación y eventos
+======================= */
+function hideAllSections(){ document.querySelectorAll('main section').forEach(s=> s.classList.add('hidden')); }
+function activateBtn(btn){ document.querySelectorAll('aside .nav-btn').forEach(b=> b.classList.remove('active')); btn.classList.add('active'); }
+
+document.getElementById('btnInicio').addEventListener('click', (e)=>{ hideAllSections(); document.getElementById('inicio').classList.remove('hidden'); activateBtn(e.currentTarget); });
+document.getElementById('btnCatalogo').addEventListener('click', (e)=>{ hideAllSections(); document.getElementById('catalogo').classList.remove('hidden'); activateBtn(e.currentTarget); });
+document.getElementById('btnBusqueda').addEventListener('click', (e)=>{ hideAllSections(); document.getElementById('busquedaAvanzada').classList.remove('hidden'); activateBtn(e.currentTarget); });
+document.getElementById('btnFavoritos').addEventListener('click', (e)=>{ hideAllSections(); document.getElementById('favoritos').classList.remove('hidden'); activateBtn(e.currentTarget); });
+document.getElementById('btnAcerca').addEventListener('click', (e)=>{ hideAllSections(); document.getElementById('acercaDe').classList.remove('hidden'); activateBtn(e.currentTarget); });
+
+document.getElementById('buscadorGlobal').addEventListener('input',(e)=>{ 
+  document.getElementById('buscarCatalogo').value = e.target.value;
+  hideAllSections(); document.getElementById('catalogo').classList.remove('hidden'); activateBtn(document.getElementById('btnCatalogo'));
+  renderCatalog();
+});
+
+document.getElementById('buscarCatalogo').addEventListener('input', renderCatalog);
+document.getElementById('ordenCatalogo').addEventListener('change', renderCatalog);
+document.getElementById('filtroGenero').addEventListener('change', renderCatalog);
+document.getElementById('filtroAutor').addEventListener('change', renderCatalog);
+document.getElementById('filtroAnio').addEventListener('change', renderCatalog);
+document.getElementById('limpiarFiltros').addEventListener('click', ()=>{
+  document.getElementById('buscarCatalogo').value='';
+  document.getElementById('filtroGenero').value='';
+  document.getElementById('filtroAutor').value='';
+  document.getElementById('filtroAnio').value='';
+  renderCatalog();
+});
+
+document.querySelectorAll('#favoritos .tabs button').forEach(b=> b.addEventListener('click', ()=>{
+  document.querySelectorAll('#favoritos .tabs button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  const tab = b.dataset.tab;
+  document.getElementById('gridFavoritos').classList.toggle('hidden', tab!=='favoritos');
+  document.getElementById('gridPorLeer').classList.toggle('hidden', tab!=='porLeer');
+  document.getElementById('gridLeidos').classList.toggle('hidden', tab!=='leidos');
+  document.getElementById('misResenas').classList.toggle('hidden', tab!=='resenas');
+  document.getElementById('misListas').classList.toggle('hidden', tab!=='listas');
+}));
+
+/* =======================
+   Búsqueda avanzada
+======================= */
+document.getElementById('formBusquedaAvanzada').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const t=document.getElementById('tituloFiltro').value;
+  const a=document.getElementById('autorFiltro').value;
+  const results = librosData.filter(b=> (t? (b.titulo||'').toLowerCase().includes(t.toLowerCase()):true) && (a? (b.autor||'').toLowerCase().includes(a.toLowerCase()):true) );
+  const container = document.getElementById('resultadosAvanzada');
+  container.innerHTML='';
+  results.forEach(r=>container.appendChild(createBookCard(r)));
+  hideAllSections(); document.getElementById('busquedaAvanzada').classList.remove('hidden'); activateBtn(document.getElementById('btnBusqueda'));
+});
+
+/* =======================
+   Importar JSON (opcional)
+======================= */
+document.getElementById('btnImport').addEventListener('click', ()=> document.getElementById('fileImport').click());
+document.getElementById('fileImport').addEventListener('change', async (e)=>{
+  const file = e.target.files?.[0]; if(!file) return;
+  try{
+    const txt = await file.text();
+    const arr = JSON.parse(txt);
+    if(!Array.isArray(arr)) throw new Error('El JSON debe ser un array de libros');
+    // Sobrescribe librosData en caliente (no persiste en disco, solo en sesión)
+    librosData.splice(0, librosData.length, ...arr);
+    fillFacets(); renderCatalog(); renderFavoritosTabs(); updateKpis();
+    alert('Catálogo importado en memoria (esta acción no guarda archivo, solo recarga la sesión).');
+  }catch(err){
+    alert('No se pudo importar: '+ err.message);
+  }finally{
+    e.target.value = '';
+  }
+});
+
+/* =======================
+   KPIs / registro de lectura
+======================= */
+function updateKpis(){
+  const kLeidos = document.getElementById('kpiLeidos');
+  const kPL = document.getElementById('kpiPorLeer');
+  const kFavs = document.getElementById('kpiFavs');
+  if(!kLeidos) return;
+  const leidos = Object.values(readStatus).filter(x=> x==='leido').length;
+  const porleer = Object.values(readStatus).filter(x=> x!=='leido').length;
+  const favs = favorites.size;
+  kLeidos.textContent = leidos;
+  kPL.textContent = porleer;
+  kFavs.textContent = favs;
+}
+
+/* =======================
+   Inicialización
+======================= */
+document.getElementById('closeModal').addEventListener('click', ()=>closeModal());
+document.getElementById('modal').addEventListener('click', (e)=>{ if(e.target.id==='modal') closeModal(); });
+
+fillFacets();
+renderCatalog();
+renderFavoritosTabs();
+updateKpis();
+</script>
+</body>
+</html>
+
